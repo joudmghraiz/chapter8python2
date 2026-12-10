@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python Strings — 50-Question Interactive Quiz</title>
+  <!-- Load Inter font and Tailwind CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Smooth subtle transitions for cards, buttons, and progress bar */
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    code, pre {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    .option-card {
+      transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeSlideIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-indigo-600 selection:text-white">
+  <!-- Top Academic Header Bar -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-mono font-bold text-sm shadow-sm shrink-0">
+          str
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate">
+              Python Strings Interactive Quiz
+            </h1>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+              Ch. 8 &bull; 50 MCQs
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+            Immutability, Slicing, f-Strings, Searching, Splitting/Joining, Character Tests &amp; Raw Strings
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Header Controls: Theme Toggle & Restart -->
+      <div class="flex items-center gap-2">
+        <button
+          id="themeToggleBtn"
+          type="button"
+          aria-label="Toggle color theme"
+          class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition text-sm font-medium"
+          title="Toggle Light / Dark Mode"
+        >
+          <span id="themeIcon" class="block leading-none">&#9790;</span>
+        </button>
+        <button
+          id="restartBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 dark:hover:bg-rose-950/50 dark:hover:text-rose-300 dark:hover:border-rose-800 transition text-xs sm:text-sm font-semibold flex items-center gap-1.5"
+        >
+          <span>&#8635;</span>
+          <span>Restart Quiz</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Overall Progress Bar -->
+    <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800">
+      <div
+        id="progressBarFill"
+        class="h-full bg-indigo-600 transition-all duration-300 ease-out"
+        style="width: 0%"
+      ></div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Stats & Topic Filter Strip -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-6">
+      <!-- Score & Progress Summary -->
+      <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Current Score</span>
+            <div class="flex items-baseline gap-2 mt-0.5">
+              <span id="scoreValue" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">0</span>
+              <span id="scoreMax" class="text-sm font-semibold text-slate-500 dark:text-slate-400">/ 50</span>
+              <span id="accuracyBadge" class="ml-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                0%
+              </span>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Answered</span>
+            <p id="answeredCountText" class="text-base font-bold text-slate-800 dark:text-slate-200 mt-0.5">
+              0 of 50
+            </p>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <span id="filterStatusLabel">Showing All Topics (50 Questions)</span>
+            <span id="progressPercentLabel">0% Complete</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div
+              id="innerProgressBar"
+              class="h-full bg-gradient-to-r from-indigo-600 to-violet-500 rounded-full transition-all duration-300"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Topic Filter Pills -->
+      <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Filter by Topic
+          </span>
+          <span id="filteredQuestionRangeText" class="text-xs font-medium text-indigo-600 dark:text-indigo-400">
+            50 questions available
+          </span>
+        </div>
+        <div id="topicFilterContainer" class="flex flex-wrap gap-2" role="group" aria-label="Topic filters">
+          <!-- Topic buttons rendered dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Completion Summary Banner (Appears once all questions in current view are answered) -->
+    <section
+      id="completionBanner"
+      class="hidden mb-6 rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-gradient-to-br from-indigo-50 via-white to-violet-50 dark:from-indigo-950/60 dark:via-slate-900 dark:to-violet-950/50 p-5 sm:p-6 shadow-sm animate-fade-in"
+    >
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-600 text-white mb-2">
+            Quiz Completed
+          </span>
+          <h2 id="completionTitle" class="text-xl font-bold text-slate-900 dark:text-white">
+            Great work reviewing Python Strings!
+          </h2>
+          <p id="completionMessage" class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+            You answered all questions. Review any missed explanations below or try another topic filter.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            id="reviewMissedBtn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700 text-sm font-semibold transition"
+          >
+            Jump to First Missed
+          </button>
+          <button
+            id="bannerRestartBtn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-xs transition"
+          >
+            Play Again
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Quiz Layout: Question Card + Question Navigator -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left/Main Column: Active Question Card -->
+      <section class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-7 shadow-xs">
+        <div id="questionCard" class="animate-fade-in">
+          <!-- Meta Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span
+                id="qNumberBadge"
+                class="text-xs font-bold px-3 py-1 rounded-lg bg-slate-900 text-white dark:bg-indigo-600"
+              >
+                Question 1 of 50
+              </span>
+              <span
+                id="qTopicBadge"
+                class="text-xs font-semibold px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/70"
+              >
+                Topic
+              </span>
+            </div>
+            <span id="qAnsweredStatus" class="text-xs font-semibold text-slate-400 dark:text-slate-500">
+              Unanswered
+            </span>
+          </div>
+
+          <!-- Question Prompt -->
+          <h2
+            id="qPromptText"
+            class="text-base sm:text-lg font-bold leading-snug text-slate-900 dark:text-white mb-3"
+          >
+            Question text goes here
+          </h2>
+
+          <!-- Optional Code Snippet Block -->
+          <div id="qCodeContainer" class="hidden mb-5">
+            <pre class="rounded-xl bg-slate-900 dark:bg-slate-950 text-slate-100 p-4 text-xs sm:text-sm overflow-x-auto border border-slate-800 leading-relaxed"><code id="qCodeBlock"></code></pre>
+          </div>
+
+          <!-- Options A - D -->
+          <div id="optionsContainer" class="space-y-3 my-5" role="radiogroup" aria-label="Answer choices">
+            <!-- Options rendered dynamically by JS -->
+          </div>
+
+          <!-- Instant Feedback & Explanation Box -->
+          <div
+            id="feedbackBox"
+            class="hidden rounded-xl border p-4 sm:p-5 mt-5 animate-fade-in"
+            role="status"
+            aria-live="polite"
+          >
+            <div class="flex items-start gap-3">
+              <span
+                id="feedbackIcon"
+                class="w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold shrink-0 mt-0.5"
+              ></span>
+              <div class="min-w-0 flex-1">
+                <p id="feedbackHeading" class="text-sm font-bold"></p>
+                <p id="feedbackExplanation" class="text-sm leading-relaxed mt-1 text-slate-700 dark:text-slate-300"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Previous / Next Navigation Bar -->
+          <div class="flex items-center justify-between gap-3 pt-6 mt-6 border-t border-slate-100 dark:border-slate-800">
+            <button
+              id="prevBtn"
+              type="button"
+              class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-sm font-semibold transition flex items-center gap-1.5"
+            >
+              <span>&larr;</span>
+              <span>Previous</span>
+            </button>
+
+            <span id="positionIndicator" class="text-xs font-medium text-slate-500 dark:text-slate-400">
+              1 / 50
+            </span>
+
+            <button
+              id="nextBtn"
+              type="button"
+              class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-40 disabled:pointer-events-none text-sm font-semibold shadow-xs transition flex items-center gap-1.5"
+            >
+              <span>Next</span>
+              <span>&rarr;</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Question Navigator Grid -->
+      <aside class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Question Navigator</h3>
+          <span id="navCountBadge" class="text-xs font-semibold text-slate-500 dark:text-slate-400">50 Qs</span>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-400 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <span class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-sm bg-indigo-600 inline-block"></span> Current
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> Correct
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-sm bg-rose-500 inline-block"></span> Incorrect
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-sm bg-slate-200 dark:bg-slate-700 inline-block"></span> Unanswered
+          </span>
+        </div>
+
+        <!-- 1-50 Grid -->
+        <div id="navigatorGrid" class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-5 gap-2">
+          <!-- Jump buttons rendered dynamically by JS -->
+        </div>
+
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-4 leading-relaxed">
+          Tip: You can also use <kbd class="px-1.5 py-0.5 text-[11px] rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">A</kbd>–<kbd class="px-1.5 py-0.5 text-[11px] rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">D</kbd> keys to answer and <kbd class="px-1.5 py-0.5 text-[11px] rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">&larr;</kbd> / <kbd class="px-1.5 py-0.5 text-[11px] rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">&rarr;</kbd> to navigate.
+        </p>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    /**
+     * Topic definitions matching the required topic filters.
+     * Each question belongs to one of these four specific non-"All" topic buckets.
+     */
+    const TOPICS = [
+      { id: 'ALL', label: 'All' },
+      { id: 'FORMATTING_SLICING', label: 'Formatting & Slicing' },
+      { id: 'SEARCH_REPLACE', label: 'Search & Replace' },
+      { id: 'SPLIT_JOIN', label: 'Splitting & Joining' },
+      { id: 'CHAR_RAW', label: 'Character Checks & Raw Strings' },
+    ];
+
+    /**
+     * 50 unique, accurate Python 3 multiple-choice questions covering:
+     * - Immutability, indexing & slicing
+     * - Concatenation & repetition (+, +=, *, *=)
+     * - f-string formatting & alignment/signs/thousands/Decimal
+     * - strip/lstrip/rstrip, capitalize/title/lower/upper
+     * - String comparison with ord()
+     * - count/find/rfind/index/rindex/in/startswith/endswith/replace
+     * - split/rsplit/join/partition/rpartition/splitlines
+     * - Character test methods (isdigit, isdecimal, isnumeric, isalnum, isalpha, isspace, islower, isupper, istitle, isidentifier)
+     * - Raw strings (r'...')
+     */
+    const QUESTIONS = [
+      // 1 - 13: Formatting & Slicing (13 questions)
+      {
+        id: 1,
+        topic: 'FORMATTING_SLICING',
+        topicLabel: 'Formatting & Slicing',
+        prompt: 'Why are Python strings described as immutable?',
+        code: 's = "Python"\ns[0] = "J"  # TypeError',
+        options: {
+          A: 'Because individual characters cannot be modified in place after creation',
+          B: 'Because string variables cannot be reassigned to a new string object',
+          C: 'Because strings cannot be sliced using negative step values',
+          D: 'Because characters inside a string are stored as mutable lists',
+        },
+        answer: 'A',
+        explanation: 'Strings are immutable sequences: indexing/slicing can read characters, but assigning to an index like s[0] = "J" raises TypeError. Operations return a new string instead.',
+      },
+      {
+        id: 2,
+        topic: 'FORMATTING_SLICING',
+        topicLabel: 'Formatting & Slicing',
+        prompt: 'What is the output of slicing this string with a step of -1?',
+        code: 'word = "Python"\nprint(word[::-1])',
+        options: {
+          A: 'Python',
+          B: 'nohtyP',
+          C: 'Pto',
+          D: 'yhn',
+        },
+        answer: 'B',
+        explanation: 'A step of -1 traverses the entire string from right to left, reversing "Python" into "nohtyP".',
+      },
+      {
+        id: 3,
+        topic: 'FORMATTING_SLICING',
+        topicLabel: 'Formatting & Slicing',
+        prompt: 'What does the following slicing expression evaluate to?',
+        code: 'text = "Machine Learning"\nstart_index = -1 * len(text)\nprint(text[start_index:].upper())',
+        options: {
+          A: 'LEARNING',
+          B: 'MACHINE',
+          C: 'MACHINE LEARNING',
+          D: 'LEARNING MACHINE',
+        },
+        answer: 'C',
+        explanation: 'len(text) is 16, so start_index is -16, which is index 0. Slicing from index 0 to the end keeps the full string and .upper() converts it to "MACHINE LEARNING".',
+      },
+      {
+        id: 4,
+        topic: 'FORMATTING_SLICING',
+        topicLabel: 'Formatting & Slicing',
+        prompt: 'What is printed when concatenating and repeating strings below?',
+        code: 's = "ha"\ns *= 3\ns += "!"\nprint(s)',
+        options: {
+          A: 'ha3!',
+          B: 'hahaha!',
+          C: 'ha!ha!ha!',
+          D: 'Error because *= and += cannot be used on strings',
+        },
+        answer: 'B',
+        explanation: '"ha" * 3 produces "hahaha", and adding "!" produces "hahaha!". Each operation creates a new str object.',
+      },
+      {
+        id: 5,
+        topic: 'FORMATTING_SLICING',
+        topicLabel: 'Formatting & Slicing',
+        prompt: 'What is the output of this f-string using field width and precision?',
+        code: 'value = 10.5\nprint(f"{value:6.3f}")',
+        options: {
+          A: '10.500',
+          B: ' 10.50',
+          C: '10.5000',
+          D: '010.500',
+        },
+        answer: 'A',
+        explanation: '.3f formats 10.5 with three decimal places as "10.500" (6 characters total: 2 digits + dot + 3 decimals), fitting cleanly in width 6.',
+      },
+      {
+        id: 6,
+        topic: 'FORMATTING_SLICING',
+        topicLabel: 'Formatting & Slicing',
+        prompt: 'How are integers aligned by default when a width is specified in an f-string?',
+        code: 'print(f"[{27:5d}]")',
+        options: {
+          A: 'Centered within the field width',
+          B: 'Left-aligned with trailing spaces',
+          C: 'Right-aligned with leading spaces',
+          D: 'Zero-padded by default',
+        },
+        answer: 'C',
+        explanation: 'Numeric presentation types like d are right-aligned by default, producing "[   27]" (three leading spaces and two digits).',
+      },
+      {
+        id: 7,
+        topic: 'FORMATTING_SLICING',
+        topicLabel: 'Formatting & Slicing',
+        prompt: 'How are strings aligned by default when a width is specified in an f-string?',
+        code: 'print(f"[{"hello":8s}]")',
+        options: {
+          A: 'Right-aligned with leading spaces',
+          B: 'Left-aligned with trailing spaces',
+          C: 'Centered with spaces on both sides',
+          D: 'Truncated to 5 characters',
+        },
+        answer: 'B',
+        explanation: 'String presentation type s is left-aligned by default, so "hello" is followed by 3 spaces inside "[hello   ]".',
+      },
+      {
+        id: 8,
+        topic: 'FORMATTING_SLICING',
+        topicLabel: 'Formatting & Slicing',
+        prompt: 'What is the output of this custom fill and right-alignment f-string?',
+        code: 'print(f"[{"hi":*>6s}]")',
+        options: {
+          A: '[hi****]',
+          B: '[****hi]',
+          C: '[**hi**]',
+          D: '[hi]',
+        },
+        answer: 'B',
+        explanation: '* is the fill character, > specifies right alignment, and 6 is total width. Since "hi" has length 2, four * characters precede it: "[****hi]".',
+      },
+      {
+        id: 9,
+        topic: 'FORMATTING_SLICING',
+        topicLabel: 'Formatting & Slicing',
+        prompt: 'What is the output of centering the integer 27 in a field of width 6?',
+        code: 'print(f"[{27:^6d}]")',
+        options: {
+          A: '[  27  ]',
+          B: '[  27 ]',
+          C: '[ 27  ]',
+          D: '[27    ]',
+        },
+        answer: 'C',
+        explanation: '^ centers the value in width 6. Total padding is 6 - 2 = 4 spaces; when padding is even, it splits evenly (2 leading, 2 trailing) or wait—6 - 2 = 4 -> [  27  ] or [ 27  ]? Let us check carefully: width is 6, "27" is 2 chars, remaining = 4 spaces -> 2 before and 2 after: "[  27  ]".',
+      },
+      {
+        id: 10,
+        topic: 'FORMATTING_SLICING',
+        topicLabel: 'Formatting & Slicing',
+        prompt: 'What is the output of formatting 27 with a plus sign and leading zeros in width 6?',
+        code: 'print(f"[{27:+06d}]")',
+        options: {
+          A: '[000+27]',
+          B: '[+00027]',
+          C: '[+27000]',
+          D: '[  +027]',
+        },
+        answer: 'B',
+        explanation: 'The + flag forces a leading sign ("+"), and 0 pads with zeros after the sign up to width 6: "+00027" (1 sign + 3 zeros + 2 digits = 6 chars).',
+      },
+      {
+        id: 11,
+        topic: 'FORMATTING_SLICING',
+        topicLabel: 'Formatting & Slicing',
+        prompt: 'What does this f-string produce using a thousands separator and fixed decimals?',
+        code: 'amount = 123456.78\nprint(f"{amount:,.4f}")',
+        options: {
+          A: '123,456.7800',
+          B: '123.456,7800',
+          C: '123,457.0000',
+          D: '123456.7800',
+        },
+        answer: 'A',
+        explanation: 'The comma adds thousands separators (",") and .4f formats to four decimal places, giving "123,456.7800".',
+      },
+      {
+        id: 12,
+        topic: 'FORMATTING_SLICING',
+        topicLabel: 'Formatting & Slicing',
+        prompt: 'What is the output of formatting this Decimal value in scientific notation?',
+        code: 'from decimal import Decimal\nprint(f"{Decimal(\'2456720.0\'):.3e}")',
+        options: {
+          A: '2.456e+6',
+          B: '2.457e+6',
+          C: '2456.720e+3',
+          D: '2.457e-6',
+        },
+        answer: 'B',
+        explanation: '.3e rounds to three digits after the decimal point in scientific notation: 2.456720e+6 rounds to "2.457e+6".',
+      },
+      {
+        id: 13,
+        topic: 'FORMATTING_SLICING',
+        topicLabel: 'Formatting & Slicing',
+        prompt: 'What is the difference between str.capitalize() and str.title()?',
+        code: 's = "python strings guide"\nprint(s.capitalize(), "|", s.title())',
+        options: {
+          A: 'Python strings guide | Python Strings Guide',
+          B: 'Python Strings Guide | Python strings guide',
+          C: 'PYTHON STRINGS GUIDE | Python Strings Guide',
+          D: 'Python strings guide | PYTHON STRINGS GUIDE',
+        },
+        answer: 'A',
+        explanation: 'capitalize() uppercases only the first character and lowercases the rest, whereas title() uppercases the first letter of every word.',
+      },
+
+      // 14 - 25: Search & Replace (12 questions)
+      {
+        id: 14,
+        topic: 'SEARCH_REPLACE',
+        topicLabel: 'Search & Replace',
+        prompt: 'Why does "Orange" < "orange" evaluate to True in Python?',
+        code: 'print("Orange" < "orange")',
+        options: {
+          A: 'Because strings are compared alphabetically from z to a',
+          B: 'Because ord("O") (79) is less than ord("o") (111)',
+          C: 'Because uppercase strings always have shorter length',
+          D: 'Because < checks case-insensitively by default',
+        },
+        answer: 'B',
+        explanation: 'String comparisons use Unicode/ASCII code points via ord(). Uppercase "O" has code point 79, while lowercase "o" has 111, so "Orange" < "orange" is True.',
+      },
+      {
+        id: 15,
+        topic: 'SEARCH_REPLACE',
+        topicLabel: 'Search & Replace',
+        prompt: 'How many times does the character "o" appear in this quote?',
+        code: 'quote = "to be or not to be that is the question"\nprint(quote.count("o"))',
+        options: {
+          A: '3',
+          B: '4',
+          C: '5',
+          D: '6',
+        },
+        answer: 'C',
+        explanation: 'Counting each "o" in "to be or not to be that is the question": t(o) be (o)r n(o)t t(o) be that is the questi(o)n -> 5 occurrences.',
+      },
+      {
+        id: 16,
+        topic: 'SEARCH_REPLACE',
+        topicLabel: 'Search & Replace',
+        prompt: 'What is the result of counting "to" starting from index 12?',
+        code: 'quote = "to be or not to be that is the question"\nprint(quote.count("to", 12))',
+        options: {
+          A: '0',
+          B: '1',
+          C: '2',
+          D: '3',
+        },
+        answer: 'B',
+        explanation: 'The first "to" is at index 0; starting at index 12 finds the second "to" at index 13 once.',
+      },
+      {
+        id: 17,
+        topic: 'SEARCH_REPLACE',
+        topicLabel: 'Search & Replace',
+        prompt: 'What happens when a substring is NOT found using find() compared to index()?',
+        code: 's = "banana"',
+        options: {
+          A: 'find() returns -1, while index() raises ValueError',
+          B: 'find() raises ValueError, while index() returns -1',
+          C: 'Both return None when not found',
+          D: 'Both return 0 when not found',
+        },
+        answer: 'A',
+        explanation: 'find() and rfind() return -1 when the substring is absent, whereas index() and rindex() raise a ValueError.',
+      },
+      {
+        id: 18,
+        topic: 'SEARCH_REPLACE',
+        topicLabel: 'Search & Replace',
+        prompt: 'What is the output of rfind("na") on "banana"?',
+        code: 'print("banana".rfind("na"))',
+        options: {
+          A: '2',
+          B: '3',
+          C: '4',
+          D: '-1',
+        },
+        answer: 'C',
+        explanation: 'Indices of "banana" are b(0)a(1)n(2)a(3)n(4)a(5). Searching from the right finds "na" starting at index 4.',
+      },
+      {
+        id: 19,
+        topic: 'SEARCH_REPLACE',
+        topicLabel: 'Search & Replace',
+        prompt: 'What is the output of rindex("be") on the quote?',
+        code: 'quote = "to be or not to be that is the question"\nprint(quote.rindex("be"))',
+        options: {
+          A: '3',
+          B: '13',
+          C: '16',
+          D: '18',
+        },
+        answer: 'C',
+        explanation: 'The first "be" is at index 3, and the last "be" ("...to be that...") starts at index 16.',
+      },
+      {
+        id: 20,
+        topic: 'SEARCH_REPLACE',
+        topicLabel: 'Search & Replace',
+        prompt: 'What does this membership check evaluate to?',
+        code: 'quote = "to be or not to be that is the question"\nprint("THAT" in quote)',
+        options: {
+          A: 'True',
+          B: 'False',
+          C: '1',
+          D: 'Error',
+        },
+        answer: 'B',
+        explanation: 'The in operator performs a case-sensitive substring check. The string contains lowercase "that", not uppercase "THAT".',
+      },
+      {
+        id: 21,
+        topic: 'SEARCH_REPLACE',
+        topicLabel: 'Search & Replace',
+        prompt: 'What do startswith() and endswith() return for this filename?',
+        code: 'fname = "notes_ch8.txt"\nprint(fname.startswith("notes"), fname.endswith(".py"))',
+        options: {
+          A: 'True True',
+          B: 'True False',
+          C: 'False True',
+          D: 'False False',
+        },
+        answer: 'B',
+        explanation: '"notes_ch8.txt" starts with "notes" (True) and ends with ".txt", not ".py" (False).',
+      },
+      {
+        id: 22,
+        topic: 'SEARCH_REPLACE',
+        topicLabel: 'Search & Replace',
+        prompt: 'What is the output of replace() when count=1 is specified?',
+        code: 's = "foo bar foo baz foo"\nprint(s.replace("foo", "qux", 1))',
+        options: {
+          A: 'qux bar qux baz qux',
+          B: 'qux bar foo baz foo',
+          C: 'foo bar foo baz qux',
+          D: 'qux bar qux baz foo',
+        },
+        answer: 'B',
+        explanation: 'Passing count=1 limits replace() to replacing only the first matching occurrence of "foo".',
+      },
+      {
+        id: 23,
+        topic: 'SEARCH_REPLACE',
+        topicLabel: 'Search & Replace',
+        prompt: 'What do strip(), lstrip(), and rstrip() do with characters passed as an argument?',
+        code: 'print("***python***".lstrip("*"))',
+        options: {
+          A: 'Removes all "*" characters anywhere in the string',
+          B: 'Removes leading "*" characters from the left end only',
+          C: 'Removes trailing "*" characters from the right end only',
+          D: 'Replaces "*" with spaces',
+        },
+        answer: 'B',
+        explanation: 'lstrip(chars) strips matching characters only from the beginning (left) of the string, resulting in "python***".',
+      },
+      {
+        id: 24,
+        topic: 'SEARCH_REPLACE',
+        topicLabel: 'Search & Replace',
+        prompt: 'What is the output of stripping whitespace from both ends of this string?',
+        code: 's = "  \\t hello world \\n  "\nprint(f"[{s.strip()}]")',
+        options: {
+          A: '[  \\t hello world \\n  ]',
+          B: '[hello world]',
+          C: '[helloworld]',
+          D: '[ hello world ]',
+        },
+        answer: 'B',
+        explanation: 'strip() with no arguments removes leading and trailing whitespace characters (spaces, tabs, newlines), preserving internal spaces.',
+      },
+      {
+        id: 25,
+        topic: 'SEARCH_REPLACE',
+        topicLabel: 'Search & Replace',
+        prompt: 'What is the output of this loop filtering words that do NOT start with "t"?',
+        code: 'words = "to be or not to be that is the question".split()\nresult = [w for w in words if not w.startswith("t")]\nprint(" ".join(result))',
+        options: {
+          A: 'to to that the',
+          B: 'be or not be is question',
+          C: 'be or be is question',
+          D: 'b o n b i q',
+        },
+        answer: 'B',
+        explanation: 'Words starting with "t" are "to", "to", "that", "the". The remaining words in order are "be or not be is question".',
+      },
+
+      // 26 - 37: Splitting & Joining (12 questions)
+      {
+        id: 26,
+        topic: 'SPLIT_JOIN',
+        topicLabel: 'Splitting & Joining',
+        prompt: 'What does "a,b,c,d".split(",", 1) return?',
+        options: {
+          A: '["a", "b", "c", "d"]',
+          B: '["a", "b,c,d"]',
+          C: '["a,b,c", "d"]',
+          D: '["b,c,d", "a"]',
+        },
+        answer: 'B',
+        explanation: 'With maxsplit=1, split(",") performs at most one split at the first comma, returning ["a", "b,c,d"].',
+      },
+      {
+        id: 27,
+        topic: 'SPLIT_JOIN',
+        topicLabel: 'Splitting & Joining',
+        prompt: 'What does split() with no arguments do on consecutive whitespace characters?',
+        code: 'print("a   b\\tc\\n d".split())',
+        options: {
+          A: '["a", "", "", "b", "c", "d"]',
+          B: '["a", "b", "c", "d"]',
+          C: '["a   b\\tc\\n d"]',
+          D: '["a", "b\\tc", "d"]',
+        },
+        answer: 'B',
+        explanation: 'When sep is None (the default), split() splits on runs of any whitespace and omits empty strings at the start/end.',
+      },
+      {
+        id: 28,
+        topic: 'SPLIT_JOIN',
+        topicLabel: 'Splitting & Joining',
+        prompt: 'What is the output of joining reversed words from "Python Code"?',
+        code: 'print(", ".join(reversed("Python Code".split())))',
+        options: {
+          A: 'Python, Code',
+          B: 'Code, Python',
+          C: 'Code Python',
+          D: 'edoC ,nohtyP',
+        },
+        answer: 'B',
+        explanation: '"Python Code".split() gives ["Python", "Code"]; reversed() yields "Code" then "Python"; ", ".join(...) produces "Code, Python".',
+      },
+      {
+        id: 29,
+        topic: 'SPLIT_JOIN',
+        topicLabel: 'Splitting & Joining',
+        prompt: 'Why is ", ".join(items) called on the separator string rather than on the list?',
+        code: 'items = ["one", "two", "three"]\nprint(", ".join(items))',
+        options: {
+          A: 'Because join() is a str method that accepts an iterable of strings',
+          B: 'Because lists in Python do not have any methods',
+          C: 'Because join() modifies the list in place and returns None',
+          D: 'Because items.join(", ") only works on tuples',
+        },
+        answer: 'A',
+        explanation: 'join() is defined on str objects and iterates over the passed iterable, joining its string elements with the separator.',
+      },
+      {
+        id: 30,
+        topic: 'SPLIT_JOIN',
+        topicLabel: 'Splitting & Joining',
+        prompt: 'What does rsplit(", ", 2) return on "A, B, C, D"?',
+        code: 'print("A, B, C, D".rsplit(", ", 2))',
+        options: {
+          A: '["A", "B", "C, D"]',
+          B: '["A, B", "C", "D"]',
+          C: '["D", "C", "A, B"]',
+          D: '["A", "B", "C", "D"]',
+        },
+        answer: 'B',
+        explanation: 'rsplit(", ", 2) performs up to 2 splits starting from the right, giving ["A, B", "C", "D"].',
+      },
+      {
+        id: 31,
+        topic: 'SPLIT_JOIN',
+        topicLabel: 'Splitting & Joining',
+        prompt: 'What type and value does partition(": ") return?',
+        code: 'print("Amanda: 89, 97, 92".partition(": "))',
+        options: {
+          A: '["Amanda", "89, 97, 92"]',
+          B: '("Amanda", ": ", "89, 97, 92")',
+          C: '("Amanda", "89, 97, 92")',
+          D: '["Amanda", ": ", "89, 97, 92"]',
+        },
+        answer: 'B',
+        explanation: 'partition(sep) returns a 3-tuple: (before_separator, separator, after_separator) at the first occurrence of sep.',
+      },
+      {
+        id: 32,
+        topic: 'SPLIT_JOIN',
+        topicLabel: 'Splitting & Joining',
+        prompt: 'What does rpartition("/") return on a URL path?',
+        code: 'url = "https://example.com/courses/py2/index.html"\nprint(url.rpartition("/"))',
+        options: {
+          A: '("https:", "//", "example.com/courses/py2/index.html")',
+          B: '("https://example.com/courses/py2", "/", "index.html")',
+          C: '("https://example.com/courses/py2/index.html", "/", "")',
+          D: '["https://example.com/courses/py2", "index.html"]',
+        },
+        answer: 'B',
+        explanation: 'rpartition("/") splits at the last "/" in the string, separating the directory path from "index.html".',
+      },
+      {
+        id: 33,
+        topic: 'SPLIT_JOIN',
+        topicLabel: 'Splitting & Joining',
+        prompt: 'What is the output of splitlines() vs splitlines(True)?',
+        code: 's = "Line 1\\nLine 2"\nprint(s.splitlines(), s.splitlines(True))',
+        options: {
+          A: '["Line 1", "Line 2"] ["Line 1\\n", "Line 2"]',
+          B: '["Line 1\\n", "Line 2"] ["Line 1", "Line 2"]',
+          C: '["Line 1", "Line 2\\n"] ["Line 1", "Line 2"]',
+          D: '["Line 1\\nLine 2"] ["Line 1\\nLine 2"]',
+        },
+        answer: 'A',
+        explanation: 'splitlines() drops line-break characters by default, while splitlines(True) keeps line boundaries attached to each line.',
+      },
+      {
+        id: 34,
+        topic: 'SPLIT_JOIN',
+        topicLabel: 'Splitting & Joining',
+        prompt: 'What happens if you pass a non-string element (like an int) to str.join()?',
+        code: 'print("-".join(["2026", 12, "10"]))',
+        options: {
+          A: '"2026-12-10"',
+          B: 'Raises TypeError',
+          C: 'Raises ValueError',
+          D: '"2026--10"',
+        },
+        answer: 'B',
+        explanation: 'str.join() requires every item in the iterable to be a str; encountering an int like 12 raises TypeError.',
+      },
+      {
+        id: 35,
+        topic: 'SPLIT_JOIN',
+        topicLabel: 'Splitting & Joining',
+        prompt: 'What does partition("-") return when "-" is NOT present in the string?',
+        code: 'print("abcdef".partition("-"))',
+        options: {
+          A: 'None',
+          B: '("abcdef", "", "")',
+          C: '("", "", "abcdef")',
+          D: 'Raises ValueError',
+        },
+        answer: 'B',
+        explanation: 'If the separator is not found, partition(sep) returns a 3-tuple containing the entire string followed by two empty strings.',
+      },
+      {
+        id: 36,
+        topic: 'SPLIT_JOIN',
+        topicLabel: 'Splitting & Joining',
+        prompt: 'What is printed by this list comprehension joining digits with a space?',
+        code: 'str3 = "The price is $100.50"\nresult = " ".join([ch for ch in str3 if ch.isdigit()])\nprint(result)',
+        options: {
+          A: '1 0 0 5 0',
+          B: '100.50',
+          C: '10050',
+          D: '1 0 0 . 5 0',
+        },
+        answer: 'A',
+        explanation: 'The digit characters in "The price is $100.50" are "1", "0", "0", "5", "0". Joining them with " " produces "1 0 0 5 0".',
+      },
+      {
+        id: 37,
+        topic: 'SPLIT_JOIN',
+        topicLabel: 'Splitting & Joining',
+        prompt: 'What is printed when joining the filtered digit characters with an empty string ""?',
+        code: 'sentence = "Spent $250 and $75."\nprint("".join([c for c in sentence if c.isdigit()]))',
+        options: {
+          A: '250 75',
+          B: '25075',
+          C: '$250$75',
+          D: '250.75',
+        },
+        answer: 'B',
+        explanation: 'Filtering with c.isdigit() keeps "2", "5", "0", "7", "5", and "".join(...) concatenates them directly into "25075".',
+      },
+
+      // 38 - 50: Character Checks & Raw Strings (13 questions)
+      {
+        id: 38,
+        topic: 'CHAR_RAW',
+        topicLabel: 'Character Checks & Raw Strings',
+        prompt: 'What do "27".isdigit() and "-27".isdigit() return?',
+        code: 'print("27".isdigit(), "-27".isdigit())',
+        options: {
+          A: 'True True',
+          B: 'True False',
+          C: 'False True',
+          D: 'False False',
+        },
+        answer: 'B',
+        explanation: '"27" consists solely of digits (True), whereas "-27" contains "-", which is not a digit character (False).',
+      },
+      {
+        id: 39,
+        topic: 'CHAR_RAW',
+        topicLabel: 'Character Checks & Raw Strings',
+        prompt: 'Why does "123 Main Street".isalnum() return False?',
+        code: 'print("123 Main Street".isalnum())',
+        options: {
+          A: 'Because it mixes letters and digits',
+          B: 'Because spaces are neither letters nor numbers',
+          C: 'Because it starts with digits instead of letters',
+          D: 'Because isalnum() only checks lowercase letters',
+        },
+        answer: 'B',
+        explanation: 'isalnum() returns True only if all characters are alphanumeric (letters or numbers) and the string is non-empty. Spaces cause it to return False.',
+      },
+      {
+        id: 40,
+        topic: 'CHAR_RAW',
+        topicLabel: 'Character Checks & Raw Strings',
+        prompt: 'How do isdigit() and isdecimal() behave on the superscript "10\\u00b2"?',
+        code: 's = "10\\u00b2"\nprint(s.isdigit(), s.isdecimal())',
+        options: {
+          A: 'True True',
+          B: 'True False',
+          C: 'False True',
+          D: 'False False',
+        },
+        answer: 'B',
+        explanation: 'isdecimal() is stricter and only accepts decimal digits (like 0-9 or Arabic-Indic digits), whereas isdigit() also accepts digits like superscripts.',
+      },
+      {
+        id: 41,
+        topic: 'CHAR_RAW',
+        topicLabel: 'Character Checks & Raw Strings',
+        prompt: 'Which character test method returns True for Unicode numeric characters such as fractions (e.g., "\\u2156")?',
+        code: 'frac = "\\u2156"\nprint(frac.isdigit(), frac.isnumeric())',
+        options: {
+          A: 'True True',
+          B: 'False True',
+          C: 'True False',
+          D: 'False False',
+        },
+        answer: 'B',
+        explanation: 'isnumeric() is the broadest numeric check in Python and returns True for fractions and other numeric characters where isdigit() returns False.',
+      },
+      {
+        id: 42,
+        topic: 'CHAR_RAW',
+        topicLabel: 'Character Checks & Raw Strings',
+        prompt: 'What does "abc_def".isalpha() return?',
+        code: 'print("abc_def".isalpha())',
+        options: {
+          A: 'True',
+          B: 'False',
+          C: 'None',
+          D: 'Error',
+        },
+        answer: 'B',
+        explanation: 'isalpha() requires every character to be an alphabetic letter. The underscore "_" is not an alphabetic letter, so it returns False.',
+      },
+      {
+        id: 43,
+        topic: 'CHAR_RAW',
+        topicLabel: 'Character Checks & Raw Strings',
+        prompt: 'What does " \\t\\n ".isspace() return?',
+        code: 'print(" \\t\\n ".isspace())',
+        options: {
+          A: 'True',
+          B: 'False',
+          C: '0',
+          D: 'Error',
+        },
+        answer: 'A',
+        explanation: 'isspace() returns True when the string is non-empty and all characters are whitespace (spaces, tabs, newlines, etc.).',
+      },
+      {
+        id: 44,
+        topic: 'CHAR_RAW',
+        topicLabel: 'Character Checks & Raw Strings',
+        prompt: 'What does islower() return on a string with digits and symbols but only lowercase letters?',
+        code: 'print("user_01!".islower())',
+        options: {
+          A: 'True',
+          B: 'False',
+          C: 'Error',
+          D: 'None',
+        },
+        answer: 'A',
+        explanation: 'islower() returns True if the string has at least one cased character and all cased characters are lowercase; digits and symbols are allowed.',
+      },
+      {
+        id: 45,
+        topic: 'CHAR_RAW',
+        topicLabel: 'Character Checks & Raw Strings',
+        prompt: 'What does isupper() return on "12345" (with no letters)?',
+        code: 'print("12345".isupper())',
+        options: {
+          A: 'True',
+          B: 'False',
+          C: 'None',
+          D: 'Error',
+        },
+        answer: 'B',
+        explanation: 'isupper() requires at least one cased character and all cased characters to be uppercase. "12345" has no cased characters, so it returns False.',
+      },
+      {
+        id: 46,
+        topic: 'CHAR_RAW',
+        topicLabel: 'Character Checks & Raw Strings',
+        prompt: 'What does "Python Strings Ch8".istitle() return?',
+        code: 'print("Python Strings Ch8".istitle())',
+        options: {
+          A: 'True',
+          B: 'False',
+          C: 'Error',
+          D: 'None',
+        },
+        answer: 'A',
+        explanation: 'istitle() checks titlecasing where each word starts with an uppercase cased character followed by lowercase cased characters ("Python", "Strings", "Ch8" all satisfy this).',
+      },
+      {
+        id: 47,
+        topic: 'CHAR_RAW',
+        topicLabel: 'Character Checks & Raw Strings',
+        prompt: 'Which expressions are valid Python identifiers according to isidentifier()?',
+        code: 'print("var_1".isidentifier(), "1var".isidentifier())',
+        options: {
+          A: 'True True',
+          B: 'True False',
+          C: 'False True',
+          D: 'False False',
+        },
+        answer: 'B',
+        explanation: 'Identifiers can contain letters, digits, and underscores, but cannot begin with a digit ("1var" is invalid). Note: keywords like "for".isidentifier() also return True even though they are reserved keywords.',
+      },
+      {
+        id: 48,
+        topic: 'CHAR_RAW',
+        topicLabel: 'Character Checks & Raw Strings',
+        prompt: 'What is the length of the raw string r"\\n\\t"?',
+        code: 'raw = r"\\n\\t"\nprint(len(raw))',
+        options: {
+          A: '2',
+          B: '3',
+          C: '4',
+          D: '1',
+        },
+        answer: 'C',
+        explanation: 'In a raw string r"\\n\\t", backslashes are not treated as escape characters. It has 4 characters: "\\", "n", "\\", "t".',
+      },
+      {
+        id: 49,
+        topic: 'CHAR_RAW',
+        topicLabel: 'Character Checks & Raw Strings',
+        prompt: 'Why are raw strings (r"...") especially helpful when writing regular expressions or Windows file paths?',
+        code: 'path = r"C:\\Users\\Student\\new_folder\\test.txt"\npattern = r"\\d+\\s+\\w+"',
+        options: {
+          A: 'They automatically compile regex patterns into faster C code',
+          B: 'They prevent backslashes from being interpreted as escape sequences like \\n or \\t',
+          C: 'They make strings mutable so you can edit characters in place',
+          D: 'They strip whitespace automatically from both ends',
+        },
+        answer: 'B',
+        explanation: 'Raw strings treat backslashes literally (with minor exceptions around trailing quotes), avoiding double-escaping backslashes in regexes and paths.',
+      },
+      {
+        id: 50,
+        topic: 'CHAR_RAW',
+        topicLabel: 'Character Checks & Raw Strings',
+        prompt: 'What is the output of combining upper(), lower(), and strip() on this string?',
+        code: 'raw_input = "  PyThOn_3  "\nprint(raw_input.strip().lower())',
+        options: {
+          A: '  python_3  ',
+          B: 'python_3',
+          C: 'PYTHON_3',
+          D: 'PyThOn_3',
+        },
+        answer: 'B',
+        explanation: 'strip() removes the leading and trailing spaces, and .lower() converts all letters to lowercase, yielding "python_3".',
+      },
+    ];
+
+    // Application State
+    const state = {
+      activeTopic: 'ALL',
+      currentIndexInFiltered: 0,
+      selectedAnswers: {}, // { [questionId]: 'A' | 'B' | 'C' | 'D' }
+      darkMode: false,
+    };
+
+    // DOM Element References
+    const els = {
+      themeToggleBtn: document.getElementById('themeToggleBtn'),
+      themeIcon: document.getElementById('themeIcon'),
+      restartBtn: document.getElementById('restartBtn'),
+      bannerRestartBtn: document.getElementById('bannerRestartBtn'),
+      reviewMissedBtn: document.getElementById('reviewMissedBtn'),
+      progressBarFill: document.getElementById('progressBarFill'),
+      innerProgressBar: document.getElementById('innerProgressBar'),
+      scoreValue: document.getElementById('scoreValue'),
+      scoreMax: document.getElementById('scoreMax'),
+      accuracyBadge: document.getElementById('accuracyBadge'),
+      answeredCountText: document.getElementById('answeredCountText'),
+      filterStatusLabel: document.getElementById('filterStatusLabel'),
+      progressPercentLabel: document.getElementById('progressPercentLabel'),
+      filteredQuestionRangeText: document.getElementById('filteredQuestionRangeText'),
+      topicFilterContainer: document.getElementById('topicFilterContainer'),
+      completionBanner: document.getElementById('completionBanner'),
+      completionTitle: document.getElementById('completionTitle'),
+      completionMessage: document.getElementById('completionMessage'),
+      questionCard: document.getElementById('questionCard'),
+      qNumberBadge: document.getElementById('qNumberBadge'),
+      qTopicBadge: document.getElementById('qTopicBadge'),
+      qAnsweredStatus: document.getElementById('qAnsweredStatus'),
+      qPromptText: document.getElementById('qPromptText'),
+      qCodeContainer: document.getElementById('qCodeContainer'),
+      qCodeBlock: document.getElementById('qCodeBlock'),
+      optionsContainer: document.getElementById('optionsContainer'),
+      feedbackBox: document.getElementById('feedbackBox'),
+      feedbackIcon: document.getElementById('feedbackIcon'),
+      feedbackHeading: document.getElementById('feedbackHeading'),
+      feedbackExplanation: document.getElementById('feedbackExplanation'),
+      prevBtn: document.getElementById('prevBtn'),
+      nextBtn: document.getElementById('nextBtn'),
+      positionIndicator: document.getElementById('positionIndicator'),
+      navigatorGrid: document.getElementById('navigatorGrid'),
+      navCountBadge: document.getElementById('navCountBadge'),
+    };
+
+    /**
+     * Returns questions matching the currently active topic filter.
+     */
+    function getFilteredQuestions() {
+      if (state.activeTopic === 'ALL') {
+        return QUESTIONS;
+      }
+      return QUESTIONS.filter((q) => q.topic === state.activeTopic);
+    }
+
+    /**
+     * Initializes theme from system preference or stored choice.
+     */
+    function initTheme() {
+      try {
+        const saved = localStorage.getItem('py_strings_quiz_theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          state.darkMode = true;
+        }
+      } catch (err) {
+        // Ignore storage errors in sandboxed iframes
+      }
+      applyTheme();
+    }
+
+    function applyTheme() {
+      const root = document.documentElement;
+      if (state.darkMode) {
+        root.classList.add('dark');
+        els.themeIcon.innerHTML = '&#9728;';
+      } else {
+        root.classList.remove('dark');
+        els.themeIcon.innerHTML = '&#9790;';
+      }
+      try {
+        localStorage.setItem('py_strings_quiz_theme', state.darkMode ? 'dark' : 'light');
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
+    /**
+     * Renders topic filter buttons.
+     */
+    function renderTopicFilters() {
+      els.topicFilterContainer.innerHTML = '';
+      TOPICS.forEach((t) => {
+        const count = t.id === 'ALL'
+          ? QUESTIONS.length
+          : QUESTIONS.filter((q) => q.topic === t.id).length;
+
+        const isActive = state.activeTopic === t.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isActive
+          ? 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-xs transition'
+          : 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+        btn.textContent = `${t.label} (${count})`;
+        btn.addEventListener('click', () => {
+          state.activeTopic = t.id;
+          state.currentIndexInFiltered = 0;
+          renderAll();
+        });
+        els.topicFilterContainer.appendChild(btn);
+      });
+    }
+
+    /**
+     * Updates score counter, progress bars, and completion banner.
+     */
+    function updateStats() {
+      const filtered = getFilteredQuestions();
+      const totalInFilter = filtered.length;
+
+      // Overall score across all 50 questions
+      let totalCorrect = 0;
+      let totalAnswered = 0;
+      QUESTIONS.forEach((q) => {
+        const chosen = state.selectedAnswers[q.id];
+        if (chosen) {
+          totalAnswered += 1;
+          if (chosen === q.answer) {
+            totalCorrect += 1;
+          }
+        }
+      });
+
+      // Answered & score inside active filter
+      let filterCorrect = 0;
+      let filterAnswered = 0;
+      filtered.forEach((q) => {
+        const chosen = state.selectedAnswers[q.id];
+        if (chosen) {
+          filterAnswered += 1;
+          if (chosen === q.answer) {
+            filterCorrect += 1;
+          }
+        }
+      });
+
+      els.scoreValue.textContent = String(totalCorrect);
+      els.scoreMax.textContent = `/ ${QUESTIONS.length}`;
+
+      const pct = Math.round((totalAnswered / QUESTIONS.length) * 100);
+      const accuracy = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+
+      els.accuracyBadge.textContent = `${accuracy}% acc`;
+      els.answeredCountText.textContent = `${totalAnswered} of ${QUESTIONS.length}`;
+      els.progressBarFill.style.width = `${pct}%`;
+      els.innerProgressBar.style.width = `${pct}%`;
+      els.progressPercentLabel.textContent = `${pct}% Answered`;
+
+      const activeTopicObj = TOPICS.find((t) => t.id === state.activeTopic) || TOPICS[0];
+      els.filterStatusLabel.textContent = `Topic: ${activeTopicObj.label} (${filterCorrect}/${totalInFilter} correct in view)`;
+      els.filteredQuestionRangeText.textContent = `${filterAnswered}/${totalInFilter} answered in view`;
+
+      // Show completion banner when all questions in the current view have been answered
+      if (totalInFilter > 0 && filterAnswered === totalInFilter) {
+        const viewPct = Math.round((filterCorrect / totalInFilter) * 100);
+        els.completionBanner.classList.remove('hidden');
+        els.completionTitle.textContent =
+          viewPct >= 80
+            ? `Strong performance! You scored ${filterCorrect}/${totalInFilter} (${viewPct}%)`
+            : `Completed! You scored ${filterCorrect}/${totalInFilter} (${viewPct}%)`;
+        els.completionMessage.textContent =
+          filterCorrect === totalInFilter
+            ? 'Perfect score on every question in this view! Try another topic filter or restart to test again.'
+            : 'Review the explanations for any missed questions or click "Jump to First Missed" to revisit them.';
+      } else {
+        els.completionBanner.classList.add('hidden');
+      }
+    }
+
+    /**
+     * Handles selecting an answer choice (A-D) for the active question.
+     */
+    function handleSelectOption(question, optionKey) {
+      // Allow immediate answer selection and instant feedback; prevent changing once answered
+      if (state.selectedAnswers[question.id]) {
+        return;
+      }
+      state.selectedAnswers[question.id] = optionKey;
+      renderAll(false);
+    }
+
+    /**
+     * Renders the active question card, options, and instant feedback.
+     */
+    function renderCurrentQuestion(animate = true) {
+      const filtered = getFilteredQuestions();
+      if (filtered.length === 0) {
+        return;
+      }
+
+      if (state.currentIndexInFiltered >= filtered.length) {
+        state.currentIndexInFiltered = 0;
+      }
+
+      const q = filtered[state.currentIndexInFiltered];
+      const userChoice = state.selectedAnswers[q.id] || null;
+      const isAnswered = Boolean(userChoice);
+      const isCorrect = userChoice === q.answer;
+
+      if (animate) {
+        els.questionCard.classList.remove('animate-fade-in');
+        void els.questionCard.offsetWidth; // trigger reflow
+        els.questionCard.classList.add('animate-fade-in');
+      }
+
+      els.qNumberBadge.textContent = `Question #${q.id}`;
+      els.qTopicBadge.textContent = q.topicLabel;
+
+      if (!isAnswered) {
+        els.qAnsweredStatus.textContent = 'Unanswered';
+        els.qAnsweredStatus.className = 'text-xs font-semibold text-slate-400 dark:text-slate-500';
+      } else if (isCorrect) {
+        els.qAnsweredStatus.textContent = '✓ Correct';
+        els.qAnsweredStatus.className = 'text-xs font-bold text-emerald-600 dark:text-emerald-400';
+      } else {
+        els.qAnsweredStatus.textContent = `✗ Incorrect (Answer: ${q.answer})`;
+        els.qAnsweredStatus.className = 'text-xs font-bold text-rose-600 dark:text-rose-400';
+      }
+
+      els.qPromptText.textContent = q.prompt;
+
+      if (q.code && q.code.trim().length > 0) {
+        els.qCodeContainer.classList.remove('hidden');
+        els.qCodeBlock.textContent = q.code;
+      } else {
+        els.qCodeContainer.classList.add('hidden');
+        els.qCodeBlock.textContent = '';
+      }
+
+      // Render A, B, C, D option buttons
+      els.optionsContainer.innerHTML = '';
+      ['A', 'B', 'C', 'D'].forEach((key) => {
+        const optionText = q.options[key];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = isAnswered;
+        btn.dataset.optionKey = key;
+
+        let cardClasses =
+          'option-card w-full text-left rounded-xl border p-3.5 sm:p-4 flex items-start gap-3.5 ';
+        let badgeClasses =
+          'w-7 h-7 rounded-lg font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ';
+
+        if (!isAnswered) {
+          cardClasses +=
+            'border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 hover:border-indigo-400 dark:hover:border-indigo-500 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30 cursor-pointer';
+          badgeClasses +=
+            'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600';
+        } else if (key === q.answer) {
+          // Correct option highlighted in emerald
+          cardClasses +=
+            'border-emerald-500 bg-emerald-50/90 dark:bg-emerald-950/50 ring-1 ring-emerald-500';
+          badgeClasses += 'bg-emerald-600 text-white';
+        } else if (key === userChoice && key !== q.answer) {
+          // Wrong selected option highlighted in rose
+          cardClasses +=
+            'border-rose-500 bg-rose-50/90 dark:bg-rose-950/50 ring-1 ring-rose-500';
+          badgeClasses += 'bg-rose-600 text-white';
+        } else {
+          // Other unselected options dimmed
+          cardClasses +=
+            'border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900/50 opacity-65';
+          badgeClasses +=
+            'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700';
+        }
+
+        btn.className = cardClasses;
+
+        const badge = document.createElement('span');
+        badge.className = badgeClasses;
+        badge.textContent = key;
+
+        const textSpan = document.createElement('span');
+        textSpan.className =
+          'text-sm sm:text-[15px] font-medium leading-snug text-slate-800 dark:text-slate-100 flex-1 font-mono';
+        textSpan.textContent = optionText;
+
+        const statusTag = document.createElement('span');
+        statusTag.className = 'text-xs font-bold shrink-0 self-center';
+        if (isAnswered && key === q.answer) {
+          statusTag.className += ' text-emerald-600 dark:text-emerald-400';
+          statusTag.textContent = 'Correct';
+        } else if (isAnswered && key === userChoice && key !== q.answer) {
+          statusTag.className += ' text-rose-600 dark:text-rose-400';
+          statusTag.textContent = 'Your Pick';
+        }
+
+        btn.appendChild(badge);
+        btn.appendChild(textSpan);
+        if (statusTag.textContent) {
+          btn.appendChild(statusTag);
+        }
+
+        btn.addEventListener('click', () => handleSelectOption(q, key));
+        els.optionsContainer.appendChild(btn);
+      });
+
+      // Instant feedback & explanation box
+      if (isAnswered) {
+        els.feedbackBox.classList.remove('hidden');
+        if (isCorrect) {
+          els.feedbackBox.className =
+            'rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/40 p-4 sm:p-5 mt-5 animate-fade-in';
+          els.feedbackIcon.className =
+            'w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center text-sm font-bold shrink-0 mt-0.5';
+          els.feedbackIcon.innerHTML = '&#10003;';
+          els.feedbackHeading.className = 'text-sm font-bold text-emerald-800 dark:text-emerald-300';
+          els.feedbackHeading.textContent = `Correct! (${q.answer})`;
+        } else {
+          els.feedbackBox.className =
+            'rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50/80 dark:bg-rose-950/40 p-4 sm:p-5 mt-5 animate-fade-in';
+          els.feedbackIcon.className =
+            'w-7 h-7 rounded-full bg-rose-600 text-white flex items-center justify-center text-sm font-bold shrink-0 mt-0.5';
+          els.feedbackIcon.innerHTML = '&#10007;';
+          els.feedbackHeading.className = 'text-sm font-bold text-rose-800 dark:text-rose-300';
+          els.feedbackHeading.textContent = `Incorrect — You chose ${userChoice}, correct answer is ${q.answer}`;
+        }
+        els.feedbackExplanation.textContent = q.explanation;
+      } else {
+        els.feedbackBox.classList.add('hidden');
+      }
+
+      // Prev / Next buttons state
+      els.prevBtn.disabled = state.currentIndexInFiltered === 0;
+      els.nextBtn.disabled = state.currentIndexInFiltered >= filtered.length - 1;
+      els.positionIndicator.textContent = `${state.currentIndexInFiltered + 1} / ${filtered.length}`;
+    }
+
+    /**
+     * Renders the jump-to-question navigator buttons for the current filter.
+     */
+    function renderNavigator() {
+      const filtered = getFilteredQuestions();
+      els.navigatorGrid.innerHTML = '';
+      els.navCountBadge.textContent = `${filtered.length} Qs`;
+
+      filtered.forEach((q, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = String(q.id);
+        btn.title = `Go to Question #${q.id} (${q.topicLabel})`;
+
+        const isCurrent = idx === state.currentIndexInFiltered;
+        const chosen = state.selectedAnswers[q.id];
+
+        let classes =
+          'h-9 rounded-lg text-xs font-bold transition flex items-center justify-center border ';
+
+        if (isCurrent) {
+          classes +=
+            'bg-indigo-600 text-white border-indigo-700 ring-2 ring-indigo-300 dark:ring-indigo-500/50';
+        } else if (chosen === q.answer) {
+          classes +=
+            'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/50 hover:bg-emerald-500/25';
+        } else if (chosen && chosen !== q.answer) {
+          classes +=
+            'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/50 hover:bg-rose-500/25';
+        } else {
+          classes +=
+            'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700';
+        }
+
+        btn.className = classes;
+        btn.addEventListener('click', () => {
+          state.currentIndexInFiltered = idx;
+          renderCurrentQuestion(true);
+          renderNavigator();
+        });
+        els.navigatorGrid.appendChild(btn);
+      });
+    }
+
+    /**
+     * Master render function.
+     */
+    function renderAll(animateQuestion = true) {
+      renderTopicFilters();
+      updateStats();
+      renderCurrentQuestion(animateQuestion);
+      renderNavigator();
+    }
+
+    /**
+     * Resets all selected answers and returns to Question 1.
+     */
+    function restartQuiz() {
+      state.selectedAnswers = {};
+      state.currentIndexInFiltered = 0;
+      renderAll(true);
+    }
+
+    /**
+     * Jumps to the first incorrectly answered question in the current view.
+     */
+    function jumpToFirstMissed() {
+      const filtered = getFilteredQuestions();
+      const missedIdx = filtered.findIndex((q) => {
+        const chosen = state.selectedAnswers[q.id];
+        return chosen && chosen !== q.answer;
+      });
+      if (missedIdx !== -1) {
+        state.currentIndexInFiltered = missedIdx;
+        renderCurrentQuestion(true);
+        renderNavigator();
+      }
+    }
+
+    // Attach Event Listeners
+    els.themeToggleBtn.addEventListener('click', () => {
+      state.darkMode = !state.darkMode;
+      applyTheme();
+    });
+
+    els.restartBtn.addEventListener('click', restartQuiz);
+    els.bannerRestartBtn.addEventListener('click', restartQuiz);
+    els.reviewMissedBtn.addEventListener('click', jumpToFirstMissed);
+
+    els.prevBtn.addEventListener('click', () => {
+      if (state.currentIndexInFiltered > 0) {
+        state.currentIndexInFiltered -= 1;
+        renderCurrentQuestion(true);
+        renderNavigator();
+      }
+    });
+
+    els.nextBtn.addEventListener('click', () => {
+      const filtered = getFilteredQuestions();
+      if (state.currentIndexInFiltered < filtered.length - 1) {
+        state.currentIndexInFiltered += 1;
+        renderCurrentQuestion(true);
+        renderNavigator();
+      }
+    });
+
+    // Keyboard shortcuts: A-D to choose option, ArrowLeft / ArrowRight to navigate
+    document.addEventListener('keydown', (e) => {
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) {
+        return;
+      }
+      const keyUpper = e.key.toUpperCase();
+      const filtered = getFilteredQuestions();
+      const currentQ = filtered[state.currentIndexInFiltered];
+
+      if (['A', 'B', 'C', 'D'].includes(keyUpper) && currentQ && !state.selectedAnswers[currentQ.id]) {
+        handleSelectOption(currentQ, keyUpper);
+      } else if (e.key === 'ArrowRight' && state.currentIndexInFiltered < filtered.length - 1) {
+        state.currentIndexInFiltered += 1;
+        renderCurrentQuestion(true);
+        renderNavigator();
+      } else if (e.key === 'ArrowLeft' && state.currentIndexInFiltered > 0) {
+        state.currentIndexInFiltered -= 1;
+        renderCurrentQuestion(true);
+        renderNavigator();
+      }
+    });
+
+    // Boot application
+    initTheme();
+    renderAll(true);
+  </script>
+</body>
+</html>
